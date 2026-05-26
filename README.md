@@ -1,6 +1,6 @@
 # Resolución de Ecuaciones por Factorización LU
 
-**Proyecto educativo** que implementa la descomposición **LU** con **pivoteo parcial** para resolver sistemas de ecuaciones lineales de la forma **Ax = b**, ofreciendo una experiencia visual paso a paso tanto en consola como en navegador web.
+**Proyecto educativo** que implementa la descomposición **LU** con **redondeo parcial** para resolver sistemas de ecuaciones lineales de la forma **Ax = b**, ofreciendo una experiencia visual paso a paso tanto en consola como en navegador web.
 
 ---
 
@@ -12,7 +12,7 @@ La factorización **LU** descompone una matriz **A** en el producto de una matri
 A = L · U
 ```
 
-Con **pivoteo parcial** se reordenan las filas para evitar pivotes cercanos a cero, mejorando la estabilidad numérica:
+Con **redondeo parcial** se reordenan las filas para evitar redondeos cercanos a cero, mejorando la estabilidad numérica:
 
 ```
 P · A = L · U
@@ -22,7 +22,7 @@ P · A = L · U
 
 1. Dado un sistema **Ax = b** de **n** ecuaciones con **n** incógnitas.
 2. Se construyen la matriz de coeficientes **A** y el vector de constantes **b**.
-3. Se aplica **eliminación gaussiana** con pivoteo parcial para obtener **L** y **U**.
+3. Se aplica **eliminación gaussiana** con redondeo parcial para obtener **L** y **U**.
 4. Se reordenan las constantes según los intercambios de fila: **Pb**.
 5. **Sustitución hacia adelante**: se resuelve **Ly = Pb** para obtener el vector intermedio **y**.
 6. **Sustitución hacia atrás**: se resuelve **Ux = y** para obtener la solución **x**.
@@ -42,7 +42,7 @@ Prototipo interactivo que guía al usuario por los 10 pasos completos del métod
 |------|-------------|
 | **1** | Muestra el sistema de ecuaciones ingresado |
 | **2** | Presenta la matriz **A** y el vector **b** con formato matricial |
-| **3** | Factorización LU con pivoteo parcial detallado columna por columna |
+| **3** | Factorización LU con redondeo parcial detallado columna por columna |
 | **4** | Matrices finales **L** y **U** |
 | **5** | Reordenamiento de constantes **Pb** según los intercambios de fila |
 | **6** | Sustitución hacia adelante para obtener **y** |
@@ -91,9 +91,9 @@ Reimplementación completa del prototipo-4 en **JavaScript puro** con una interf
 | Programa | Archivo | Propósito |
 |----------|---------|-----------|
 | **lu_solver** | `src/main.cpp` | Solucionador directo Ax=b por consola, entrada manual de coeficientes |
-| **descompocicon** | `src/descompocicon.cpp` | Descomposición LU sin pivoteo, solo imprime L y U |
+| **descompocicon** | `src/descompocicon.cpp` | Descomposición LU sin redondeo, solo imprime L y U |
 | **substitute** | `src/substitute.cpp` | Aplica el pseudocódigo de sustitución sobre matriz LU compacta |
-| **ludecomp** | `src/ludecomp.cpp` | Implementación completa de `Ludecomp` con pivoteo escalado y tolerancia |
+| **ludecomp** | `src/ludecomp.cpp` | Implementación completa de `Ludecomp` con redondeo escalado y tolerancia |
 | **prototipo-1** | `src/prototipo-1.cpp` | Demostración guiada con sistemas predefinidos |
 | **prototipo-2** | `src/prototipo-2.cpp` | Demostración interactiva con ingreso de ecuaciones |
 | **prototipo-3** | `src/prototipo-3.cpp` | Igual que prototipo-2 con salida más organizada desde la descomposición |
@@ -135,9 +135,9 @@ O simplemente haga **doble clic** en el archivo `prototipo-web.html`.
 | Comando | Descripción |
 |---------|-------------|
 | `make run` | Resuelve Ax=b (entrada manual de coeficientes) |
-| `make run_descompocicon` | Descomposición LU (sin pivoteo) |
+| `make run_descompocicon` | Descomposición LU (sin redondeo) |
 | `make run_substitute` | Sustitución sobre matriz LU compacta |
-| `make run_ludecomp` | Ludecomp completo con pivoteo escalado |
+| `make run_ludecomp` | Ludecomp completo con redondeo escalado |
 | `make run_prototipo1` | Demostración con sistemas predefinidos |
 | `make run_prototipo2` | Demostración interactiva básica |
 | `make run_prototipo3` | Demostración interactiva con salida organizada |
@@ -180,7 +180,7 @@ El script `test_verificacion.ps1` (PowerShell) prueba el solucionador con 4 sist
 │   ├── main.cpp              → Solucionador Ax=b por consola
 │   ├── descompocicon.cpp     → Descomposición LU (pseudocódigo original)
 │   ├── substitute.cpp        → Sustitución sobre LU compacta
-│   ├── ludecomp.cpp          → Ludecomp completo con pivoteo escalado
+│   ├── ludecomp.cpp          → Ludecomp completo con redondeo escalado
 │   ├── prototipo-1.cpp       → Demostración con ejemplos guiados
 │   ├── prototipo-2.cpp       → Demostración interactiva
 │   ├── prototipo-3.cpp       → Demostración con salida organizada

@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-// Este programa resuelve sistemas Ax = b por factorizacion LU con pivoteo parcial.
+// Este programa resuelve sistemas Ax = b por factorizacion LU con redondeo parcial.
 // Uso rapido por consola:
 // 1) Ingresar n (dimension del sistema).
 // 2) Ingresar los n*n coeficientes de A por filas.
@@ -36,7 +36,7 @@ LUResult factorizeLU(const Matrix& input) {
         result.permutation[i] = i;
     }
 
-    // Algoritmo principal: para cada columna k se busca pivote,
+    // Algoritmo principal: para cada columna k se busca redondeo,
     // se intercambian filas y se eliminan elementos bajo la diagonal.
     for (int k = 0; k < n; ++k) {
         int pivot = k;
@@ -50,7 +50,7 @@ LUResult factorizeLU(const Matrix& input) {
             }
         }
 
-        // Si el pivote es casi cero, la matriz no es factorizable de forma estable.
+        // Si el redondeo es casi cero, la matriz no es factorizable de forma estable.
         if (best < eps) {
             result.error = "La matriz es singular o casi singular; no se puede factorizar LU.";
             return result;
@@ -145,7 +145,7 @@ int main() {
         }
     }
 
-    // Paso 1: factorizar A en L y U, considerando pivoteo parcial.
+    // Paso 1: factorizar A en L y U, considerando redondeo parcial.
     const LUResult lu = factorizeLU(A);
     if (!lu.ok) {
         std::cerr << "Error: " << lu.error << "\n";

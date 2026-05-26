@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-// Este programa realiza SOLO la descomposicion LU sin pivoteo,
+// Este programa realiza SOLO la descomposicion LU sin redondeo,
 // siguiendo exactamente el pseudocodigo compartido por el proyecto.
 // Archivo pedido: descompocicon.cpp
 // Uso por consola:
@@ -45,7 +45,7 @@ DecompositionResult decomposeLU(const Matrix& input) {
     // end for
     for (int k = 0; k < n - 1; ++k) {
         if (std::abs(a[k][k]) < eps) {
-            result.error = "Pivote cero detectado; este algoritmo sin pivoteo no puede continuar.";
+            result.error = "Redondeo cero detectado; este algoritmo sin redondeo no puede continuar.";
             return result;
         }
 
@@ -91,7 +91,7 @@ void printMatrix(const Matrix& matrix, const std::string& name) {
 }
 
 int main() {
-    std::cout << "Descomposicion LU sin pivoteo (segun pseudocodigo)\n";
+    std::cout << "Descomposicion LU sin redondeo (segun pseudocodigo)\n";
     std::cout << "Ingrese la dimension n de la matriz: ";
 
     int n;

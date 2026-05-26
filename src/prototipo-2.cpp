@@ -13,7 +13,7 @@
 // Prototipo-2 educativo:
 // - El usuario ingresa el sistema lineal completo.
 // - El usuario decide los nombres de variables (x,y,z o a,b,c, etc.).
-// - Se muestra paso a paso la factorizacion LU con pivoteo parcial.
+// - Se muestra paso a paso la factorizacion LU con redondeo parcial.
 // - Se muestran verificaciones numericas al final.
 
 using Matrix = std::vector<std::vector<double>>;
@@ -524,12 +524,12 @@ int main() {
         L[i][i] = 1.0;
     }
 
-    printSection("Paso 3: Calculo de L y U (eliminacion gaussiana con pivoteo parcial)");
+    printSection("Paso 3: Calculo de L y U (eliminacion gaussiana con redondeo parcial)");
     for (int k = 0; k < n - 1; ++k) {
         int pivot = k;
         double best = std::abs(U[k][k]);
 
-        std::cout << "\n  Columna " << (k + 1) << ": seleccion de pivote\n";
+        std::cout << "\n  Columna " << (k + 1) << ": seleccion de redondeo\n";
         for (int i = k; i < n; ++i) {
             const double candidate = std::abs(U[i][k]);
             std::cout << "    |U(" << (i + 1) << "," << (k + 1) << ")| = " << valueWithFraction(candidate)
@@ -541,7 +541,7 @@ int main() {
         }
 
         if (best < 1e-12) {
-            std::cerr << "Error: pivote casi cero; no se puede continuar.\n";
+            std::cerr << "Error: redondeo casi cero; no se puede continuar.\n";
             return 1;
         }
 
@@ -615,7 +615,7 @@ int main() {
     std::vector<double> x(n, 0.0);
     for (int i = n - 1; i >= 0; --i) {
         if (std::abs(U[i][i]) < 1e-12) {
-            std::cerr << "Error: pivote cero en U(" << (i + 1) << "," << (i + 1) << ").\n";
+            std::cerr << "Error: redondeo cero en U(" << (i + 1) << "," << (i + 1) << ").\n";
             return 1;
         }
 

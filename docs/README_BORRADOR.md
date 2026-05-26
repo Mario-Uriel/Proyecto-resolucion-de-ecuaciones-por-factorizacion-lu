@@ -8,10 +8,10 @@ Se mantiene aparte mientras terminamos el codigo.
 - Mostrar tambien la descomposicion LU basada en el pseudocodigo del proyecto.
 
 ## Programas actuales
-- `src/main.cpp`: resuelve `Ax = b` con LU y pivoteo parcial.
-- `src/descompocicon.cpp`: hace descomposicion LU sin pivoteo (segun pseudocodigo) e imprime `L` y `U`.
+- `src/main.cpp`: resuelve `Ax = b` con LU y redondeo parcial.
+- `src/descompocicon.cpp`: hace descomposicion LU sin redondeo (segun pseudocodigo) e imprime `L` y `U`.
 - `src/substitute.cpp`: aplica el pseudocodigo `Substitute(a,n,b,x)` usando una matriz LU compacta e imprime `x`.
-- `src/ludecomp.cpp`: implementa `Ludecomp(a,b,n,tol,x,er)` completo (Decompose + Pivot + Substitute) con pivoteo parcial escalado.
+- `src/ludecomp.cpp`: implementa `Ludecomp(a,b,n,tol,x,er)` completo (Decompose + Pivot + Substitute) con redondeo parcial escalado.
 - `src/prototipo-1.cpp`: prototipo guiado con ejemplos de ecuaciones y explicacion paso a paso de todo el proceso.
 
 ## Comandos
@@ -78,7 +78,7 @@ Matriz U:
 ```
 
 ## Nota importante
-- `src/descompocicon.cpp` sigue el pseudocodigo sin pivoteo; si aparece un pivote cero, el programa detiene la descomposicion.
+- `src/descompocicon.cpp` sigue el pseudocodigo sin redondeo; si aparece un redondeo cero, el programa detiene la descomposicion.
 
 ## Pseudocodigo base de sustitucion
 ```text

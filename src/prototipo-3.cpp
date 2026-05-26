@@ -438,7 +438,7 @@ int main() {
         p[i] = i;
     }
 
-    printSection("Paso 3: Factorizacion LU con pivoteo parcial");
+    printSection("Paso 3: Factorizacion LU con redondeo parcial");
     for (int k = 0; k < n - 1; ++k) {
         int pivot = k;
         double best = std::abs(U[k][k]);
@@ -454,7 +454,7 @@ int main() {
         }
 
         if (best < 1e-12) {
-            std::cerr << "Error: pivote casi cero.\n";
+            std::cerr << "Error: redondeo casi cero.\n";
             return 1;
         }
 
@@ -509,7 +509,7 @@ int main() {
     std::vector<double> x(n, 0.0);
     for (int i = n - 1; i >= 0; --i) {
         if (std::abs(U[i][i]) < 1e-12) {
-            std::cerr << "Error: pivote cero en U(" << (i + 1) << "," << (i + 1) << ").\n";
+            std::cerr << "Error: redondeo cero en U(" << (i + 1) << "," << (i + 1) << ").\n";
             return 1;
         }
 

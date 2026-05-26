@@ -135,7 +135,7 @@ html{scroll-behavior:smooth}
     </div>
   </div>
 
-  <div class="footer">LU &mdash; Factorizaci&oacute;n con pivoteo parcial</div>
+  <div class="footer">LU &mdash; Factorizaci&oacute;n con redondeo parcial</div>
 </div>
 
 <script>
@@ -308,7 +308,7 @@ function sol() {
     let pivot=k, best=Math.abs(U[k][k]);
     luSteps += '<strong style="color:#1a1a2e">Columna '+(k+1)+'</strong>\n';
     for (let i=k;i<n;i++) { let cnd=Math.abs(U[i][k]); luSteps += '  |U('+(i+1)+','+(k+1)+')| = '+fmt(cnd,4)+'\n'; if (cnd>best) { best=cnd; pivot=i; } }
-    if (best<EPS) { luSteps += '\nERROR: pivote cero\n'; break; }
+    if (best<EPS) { luSteps += '\nERROR: redondeo cero\n'; break; }
     if (pivot!==k) { luSteps += '\n  Swap: fila '+(k+1)+' <-> '+(pivot+1)+'\n'; [U[k],U[pivot]]=[U[pivot],U[k]]; [p[k],p[pivot]]=[p[pivot],p[k]]; for (let j=0;j<k;j++) [L[k][j],L[pivot][j]]=[L[pivot][j],L[k][j]]; }
     else luSteps += '\n  Sin intercambio\n';
     for (let i=k+1;i<n;i++) { let f=U[i][k]/U[k][k]; L[i][k]=f; luSteps += '  L('+(i+1)+','+(k+1)+') = '+fmt(f,6)+'\n'; for (let j=k;j<n;j++) U[i][j]-=f*U[k][j]; }
@@ -339,7 +339,7 @@ function sol() {
   let x = Array(n).fill(0);
   let bck = '';
   for (let i=n-1;i>=0;i--) {
-    if (Math.abs(U[i][i])<EPS) { bck += 'ERROR: pivote cero\n'; break; }
+    if (Math.abs(U[i][i])<EPS) { bck += 'ERROR: redondeo cero\n'; break; }
     let a=0; for (let j=i+1;j<n;j++) a+=U[i][j]*x[j];
     x[i]=(y[i]-a)/U[i][i]; bck += '  '+vars[i]+' = '+fmt(x[i],10)+'\n';
   }

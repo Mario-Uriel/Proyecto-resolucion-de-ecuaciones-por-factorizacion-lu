@@ -6,7 +6,7 @@
 
 // Este programa implementa el flujo completo del pseudocodigo:
 // Ludecomp(a, b, n, tol, x, er)
-//   - Decompose con pivoteo parcial escalado usando arreglos o y s.
+//   - Decompose con redondeo parcial escalado usando arreglos o y s.
 //   - Substitute usando la matriz LU compacta y el orden o.
 //
 // Uso:
@@ -71,7 +71,7 @@ DecomposeResult decompose(Matrix& a, int n, double tol, std::vector<int>& o, std
         if (std::abs(ratio) < tol) {
             result.er = -1;
             result.failingRatio = ratio;
-            result.error = "Pivote menor que tolerancia durante Decompose.";
+            result.error = "Redondeo menor que tolerancia durante Decompose.";
             return result;
         }
 
@@ -125,7 +125,7 @@ std::vector<double> substitute(const Matrix& a, const std::vector<int>& o, int n
 }
 
 int main() {
-    std::cout << "Ludecomp(a,b,n,tol,x,er) con pivoteo parcial escalado\n";
+    std::cout << "Ludecomp(a,b,n,tol,x,er) con redondeo parcial escalado\n";
     std::cout << "Ingrese la dimension n: ";
 
     int n;
@@ -171,7 +171,7 @@ int main() {
         er = -1;
         std::cout << "er = " << er << '\n';
         if (decomp.failingRatio != 0.0) {
-            std::cout << "Ratio pivote/s = " << decomp.failingRatio << '\n';
+            std::cout << "Ratio redondeo/s = " << decomp.failingRatio << '\n';
         }
         std::cout << "Error: " << decomp.error << '\n';
         return 1;

@@ -55,7 +55,7 @@ SubstituteResult substitute(const Matrix& a, const std::vector<double>& bInput) 
     //     sum = sum + a[i,j] * x[j]
     //   x[i] = (b[i] - sum) / a[i,i]
     if (std::abs(a[n - 1][n - 1]) < eps) {
-        result.error = "Division por cero en el pivote final de U.";
+        result.error = "Division por cero en el redondeo final de U.";
         return result;
     }
 

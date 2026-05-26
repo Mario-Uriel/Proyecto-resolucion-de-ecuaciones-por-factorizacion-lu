@@ -236,12 +236,12 @@ int main() {
         L[i][i] = 1.0;
     }
 
-    std::cout << "\nPaso 3: Calculo de L y U (eliminacion gaussiana con pivoteo parcial)\n";
+    std::cout << "\nPaso 3: Calculo de L y U (eliminacion gaussiana con redondeo parcial)\n";
     for (int k = 0; k < n - 1; ++k) {
         int pivot = k;
         double best = std::abs(U[k][k]);
 
-        std::cout << "\n  Columna " << (k + 1) << ": seleccion de pivote\n";
+        std::cout << "\n  Columna " << (k + 1) << ": seleccion de redondeo\n";
         for (int i = k; i < n; ++i) {
             const double candidate = std::abs(U[i][k]);
             std::cout << "    |U(" << (i + 1) << "," << (k + 1) << ")| = " << valueWithFraction(candidate) << '\n';
@@ -252,7 +252,7 @@ int main() {
         }
 
         if (best < 1e-12) {
-            std::cerr << "Error: pivote casi cero; no se puede continuar.\n";
+            std::cerr << "Error: redondeo casi cero; no se puede continuar.\n";
             return 1;
         }
 
@@ -325,7 +325,7 @@ int main() {
     std::vector<double> x(n, 0.0);
     for (int i = n - 1; i >= 0; --i) {
         if (std::abs(U[i][i]) < 1e-12) {
-            std::cerr << "Error: pivote cero en U(" << (i + 1) << "," << (i + 1) << ").\n";
+            std::cerr << "Error: redondeo cero en U(" << (i + 1) << "," << (i + 1) << ").\n";
             return 1;
         }
 
