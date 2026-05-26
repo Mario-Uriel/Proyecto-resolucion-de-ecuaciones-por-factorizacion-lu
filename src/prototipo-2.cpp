@@ -1,7 +1,10 @@
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <limits>
+#include <map>
 #include <numeric>
 #include <sstream>
 #include <string>
@@ -166,61 +169,338 @@ std::string buildEquationString(const std::vector<double>& row,
     return equation.str();
 }
 
-int main() {
-    std::cout << "Prototipo-2: demostracion detallada del metodo LU\n\n";
-
-    int n;
-    std::cout << "Ingrese la cantidad de variables/ecuaciones n: ";
-    if (!(std::cin >> n) || n <= 0) {
-        std::cerr << "Error: n invalido.\n";
-        return 1;
+std::string repeatChar(char ch, int count) {
+    if (count <= 0) {
+        return "";
     }
+    return std::string(static_cast<std::size_t>(count), ch);
+}
 
-    std::vector<std::string> vars(static_cast<std::size_t>(n));
-    std::cout << "\nIngrese el nombre de cada variable.\n";
-    std::cout << "Ejemplo: x y z  (o tambien a b c)\n";
-    for (int j = 0; j < n; ++j) {
-        std::cout << "Variable " << (j + 1) << ": ";
-        if (!(std::cin >> vars[static_cast<std::size_t>(j)])) {
-            std::cerr << "Error: nombre de variable invalido.\n";
-            return 1;
+void printTitle(const std::string& title) {
+    const int width = 88;
+    std::cout << '\n' << repeatChar('=', width) << '\n';
+    std::cout << " " << title << '\n';
+    std::cout << repeatChar('=', width) << "\n\n";
+}
+
+void printSection(const std::string& title) {
+    const int width = 88;
+    std::cout << '\n' << repeatChar('-', width) << '\n';
+    std::cout << " " << title << '\n';
+    std::cout << repeatChar('-', width) << '\n';
+}
+
+int readPositiveInt(const std::string& prompt) {
+    int value = 0;
+    while (true) {
+        std::cout << prompt;
+        if ((std::cin >> value) && value > 0) {
+            return value;
+        }
+
+        std::cout << "Entrada invalida. Debe ser un entero positivo. Intente de nuevo.\n";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+}
+
+std::string readNonEmptyLine(const std::string& prompt) {
+    while (true) {
+        std::cout << prompt;
+        std::string line;
+        if (!std::getline(std::cin, line)) {
+            std::cin.clear();
+            continue;
+        }
+
+        const std::size_t first = line.find_first_not_of(" \t\r\n");
+        if (first != std::string::npos) {
+            return line;
+        }
+
+        std::cout << "Entrada vacia. Escriba una ecuacion completa.\n";
+    }
+}
+
+std::string removeSpaces(const std::string& input) {
+    std::string compact;
+    compact.reserve(input.size());
+    for (char ch : input) {
+        if (!std::isspace(static_cast<unsigned char>(ch))) {
+            compact.push_back(ch);
         }
     }
+    return compact;
+}
+
+bool isVariableStart(char ch) {
+    return std::isalpha(static_cast<unsigned char>(ch)) || ch == '_';
+}
+
+bool isVariableChar(char ch) {
+    return std::isalnum(static_cast<unsigned char>(ch)) || ch == '_';
+}
+
+bool parseLinearExpression(const std::string& expression,
+                           std::map<std::string, double>& coefficients,
+                           double& constant,
+                           std::vector<std::string>& localOrder,
+                           std::string& error) {
+    std::size_t i = 0;
+    const std::size_t n = expression.size();
+
+    while (i < n) {
+        int sign = 1;
+        if (expression[i] == '+' || expression[i] == '-') {
+            sign = (expression[i] == '-') ? -1 : 1;
+            ++i;
+            if (i >= n) {
+                error = "La expresion termina con un signo sin termino.";
+                return false;
+            }
+        }
+
+        const std::size_t numberStart = i;
+        bool seenDot = false;
+        while (i < n) {
+            const char ch = expression[i];
+            if (std::isdigit(static_cast<unsigned char>(ch))) {
+                ++i;
+                continue;
+            }
+            if (ch == '.') {
+                if (seenDot) {
+                    error = "Numero invalido: demasiados puntos decimales.";
+                    return false;
+                }
+                seenDot = true;
+                ++i;
+                continue;
+            }
+            break;
+        }
+
+        const bool hasNumber = i > numberStart;
+        double numericValue = 1.0;
+        if (hasNumber) {
+            const std::string numberToken = expression.substr(numberStart, i - numberStart);
+            if (numberToken == ".") {
+                error = "Numero invalido: falta digito junto al punto decimal.";
+                return false;
+            }
+            try {
+                numericValue = std::stod(numberToken);
+            } catch (...) {
+                error = "No se pudo interpretar un numero en la ecuacion.";
+                return false;
+            }
+        }
+
+        bool hasVariable = false;
+        std::string variableName;
+        if (i < n && isVariableStart(expression[i])) {
+            const std::size_t variableStart = i;
+            ++i;
+            while (i < n && isVariableChar(expression[i])) {
+                ++i;
+            }
+            variableName = expression.substr(variableStart, i - variableStart);
+            hasVariable = true;
+        }
+
+        if (!hasNumber && !hasVariable) {
+            error = "Termino invalido cerca de: '" + expression.substr(i) + "'.";
+            return false;
+        }
+
+        const double signedValue = static_cast<double>(sign) * numericValue;
+        if (hasVariable) {
+            coefficients[variableName] += signedValue;
+            if (std::find(localOrder.begin(), localOrder.end(), variableName) == localOrder.end()) {
+                localOrder.push_back(variableName);
+            }
+        } else {
+            constant += signedValue;
+        }
+
+        if (i < n && expression[i] != '+' && expression[i] != '-') {
+            error = "Falta '+' o '-' entre terminos cerca de: '" + expression.substr(i) + "'.";
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool parseEquation(const std::string& line,
+                   std::map<std::string, double>& coefficients,
+                   double& independent,
+                   std::vector<std::string>& variableOrder,
+                   std::string& error) {
+    coefficients.clear();
+    independent = 0.0;
+    variableOrder.clear();
+
+    const std::string compact = removeSpaces(line);
+    if (compact.empty()) {
+        error = "La ecuacion esta vacia.";
+        return false;
+    }
+
+    const std::size_t eqPos = compact.find('=');
+    if (eqPos == std::string::npos || compact.find('=', eqPos + 1) != std::string::npos) {
+        error = "Debe existir exactamente un '=' en la ecuacion.";
+        return false;
+    }
+
+    const std::string lhs = compact.substr(0, eqPos);
+    const std::string rhs = compact.substr(eqPos + 1);
+    if (lhs.empty() || rhs.empty()) {
+        error = "La ecuacion debe tener expresion a ambos lados de '='.";
+        return false;
+    }
+
+    std::map<std::string, double> leftCoefficients;
+    std::map<std::string, double> rightCoefficients;
+    double leftConstant = 0.0;
+    double rightConstant = 0.0;
+    std::vector<std::string> leftOrder;
+    std::vector<std::string> rightOrder;
+
+    if (!parseLinearExpression(lhs, leftCoefficients, leftConstant, leftOrder, error)) {
+        return false;
+    }
+    if (!parseLinearExpression(rhs, rightCoefficients, rightConstant, rightOrder, error)) {
+        return false;
+    }
+
+    std::vector<std::string> combinedOrder = leftOrder;
+    for (const std::string& var : rightOrder) {
+        if (std::find(combinedOrder.begin(), combinedOrder.end(), var) == combinedOrder.end()) {
+            combinedOrder.push_back(var);
+        }
+    }
+
+    const double eps = 1e-12;
+    for (const std::string& var : combinedOrder) {
+        const double left = leftCoefficients.count(var) ? leftCoefficients[var] : 0.0;
+        const double right = rightCoefficients.count(var) ? rightCoefficients[var] : 0.0;
+        const double finalCoefficient = left - right;
+        if (std::abs(finalCoefficient) > eps) {
+            coefficients[var] = finalCoefficient;
+            variableOrder.push_back(var);
+        }
+    }
+
+    independent = rightConstant - leftConstant;
+    return true;
+}
+
+int main() {
+    printTitle("PROTOTIPO-2: DEMOSTRACION DETALLADA DEL METODO LU");
+    std::cout << "Este modo guiado permite ingresar el sistema paso a paso y revisar\n";
+    std::cout << "cada ecuacion antes de continuar con la factorizacion.\n";
+
+    printSection("Configuracion inicial");
+    const int n = readPositiveInt("Cantidad de variables/ecuaciones (n): ");
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     Matrix A(n, std::vector<double>(n, 0.0));
     std::vector<double> b(n, 0.0);
+    std::vector<std::string> vars;
+    std::vector<std::map<std::string, double>> equationCoefficients(static_cast<std::size_t>(n));
+    std::vector<double> equationIndependent(static_cast<std::size_t>(n), 0.0);
 
-    std::cout << "\nAhora ingrese cada ecuacion por coeficientes.\n";
-    std::cout << "Para cada ecuacion, escriba los coeficientes de";
-    for (int j = 0; j < n; ++j) {
-        std::cout << " " << vars[static_cast<std::size_t>(j)];
-    }
-    std::cout << " y luego el termino independiente.\n\n";
+    printSection("Ingreso de ecuaciones (una por una)");
+    std::cout << "Escriba cada ecuacion completa y presione Enter.\n";
+    std::cout << "Ejemplos validos: 2x+5y+7z=0, 3x+2y-5z=30, x-y+z=4\n";
+    std::cout << "No use '*'. Escriba 2x en lugar de 2*x.\n";
 
-    for (int i = 0; i < n; ++i) {
-        std::cout << "Ecuacion " << (i + 1) << ":\n";
-        for (int j = 0; j < n; ++j) {
-            std::cout << "  Coeficiente de " << vars[static_cast<std::size_t>(j)] << ": ";
-            if (!(std::cin >> A[i][j])) {
-                std::cerr << "Error: coeficiente invalido.\n";
-                return 1;
+    while (true) {
+        vars.clear();
+        bool exceededVariables = false;
+
+        for (int i = 0; i < n; ++i) {
+            printSection("Ecuacion " + std::to_string(i + 1) + " de " + std::to_string(n));
+            while (true) {
+                std::map<std::string, double> parsedCoefficients;
+                double parsedIndependent = 0.0;
+                std::vector<std::string> equationVars;
+                std::string parseError;
+
+                const std::string prompt = "Ingrese la ecuacion " + std::to_string(i + 1) + ": ";
+                const std::string line = readNonEmptyLine(prompt);
+
+                if (!parseEquation(line, parsedCoefficients, parsedIndependent, equationVars, parseError)) {
+                    std::cout << "Entrada invalida: " << parseError << '\n';
+                    std::cout << "Intente de nuevo con formato como 2x+5y+7z=0.\n\n";
+                    continue;
+                }
+
+                equationCoefficients[static_cast<std::size_t>(i)] = parsedCoefficients;
+                equationIndependent[static_cast<std::size_t>(i)] = parsedIndependent;
+
+                for (const std::string& var : equationVars) {
+                    if (std::find(vars.begin(), vars.end(), var) == vars.end()) {
+                        vars.push_back(var);
+                    }
+                }
+
+                if (static_cast<int>(vars.size()) > n) {
+                    std::cout << "Se detectaron mas de " << n << " variables distintas.\n";
+                    std::cout << "Se reiniciara la captura para mantener un sistema cuadrado de "
+                              << n << "x" << n << ".\n";
+                    exceededVariables = true;
+                } else {
+                    std::vector<double> previewRow(vars.size(), 0.0);
+                    for (std::size_t j = 0; j < vars.size(); ++j) {
+                        const auto it = parsedCoefficients.find(vars[j]);
+                        if (it != parsedCoefficients.end()) {
+                            previewRow[j] = it->second;
+                        }
+                    }
+                    std::cout << "Ecuacion registrada: "
+                              << buildEquationString(previewRow, parsedIndependent, vars) << "\n";
+                }
+                break;
+            }
+
+            if (exceededVariables) {
+                break;
             }
         }
-        std::cout << "  Termino independiente: ";
-        if (!(std::cin >> b[i])) {
-            std::cerr << "Error: termino independiente invalido.\n";
-            return 1;
+
+        if (exceededVariables) {
+            std::cout << "\nReingrese las ecuaciones desde la ecuacion 1.\n";
+            continue;
+        }
+
+        if (static_cast<int>(vars.size()) != n) {
+            std::cout << "\nSe detectaron " << vars.size() << " variables distintas y n = " << n << ".\n";
+            std::cout << "Para LU se requiere un sistema cuadrado.\n";
+            std::cout << "Reingrese las ecuaciones usando exactamente " << n << " variables.\n";
+            continue;
+        }
+
+        break;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        b[i] = equationIndependent[static_cast<std::size_t>(i)];
+        for (int j = 0; j < n; ++j) {
+            const auto it = equationCoefficients[static_cast<std::size_t>(i)].find(vars[static_cast<std::size_t>(j)]);
+            A[i][j] = (it != equationCoefficients[static_cast<std::size_t>(i)].end()) ? it->second : 0.0;
         }
     }
 
     std::cout << std::fixed << std::setprecision(6);
 
-    std::cout << "\nPaso 1: Sistema de ecuaciones\n";
+    printSection("Paso 1: Sistema de ecuaciones");
     for (int i = 0; i < n; ++i) {
         std::cout << "  " << buildEquationString(A[i], b[i], vars) << '\n';
     }
 
-    std::cout << "\nPaso 2: Como se construye A y b desde las ecuaciones\n";
+    printSection("Paso 2: Como se construye A y b desde las ecuaciones");
     for (int i = 0; i < n; ++i) {
         std::cout << "  Ecuacion " << (i + 1) << ":\n";
         for (int j = 0; j < n; ++j) {
@@ -244,7 +524,7 @@ int main() {
         L[i][i] = 1.0;
     }
 
-    std::cout << "\nPaso 3: Calculo de L y U (eliminacion gaussiana con pivoteo parcial)\n";
+    printSection("Paso 3: Calculo de L y U (eliminacion gaussiana con pivoteo parcial)");
     for (int k = 0; k < n - 1; ++k) {
         int pivot = k;
         double best = std::abs(U[k][k]);
@@ -300,20 +580,20 @@ int main() {
         printMatrixDecimal(U, "  U parcial - Decimales:");
     }
 
-    std::cout << "\nPaso 4: Matrices finales L y U\n";
+    printSection("Paso 4: Matrices finales L y U");
     printMatrixFraction(L, "Matriz L final - Fracciones:");
     printMatrixDecimal(L, "Matriz L final - Decimales:");
     printMatrixFraction(U, "Matriz U final - Fracciones:");
     printMatrixDecimal(U, "Matriz U final - Decimales:");
 
-    std::cout << "\nPaso 5: Reordenar terminos constantes (Pb)\n";
+    printSection("Paso 5: Reordenar terminos constantes (Pb)");
     std::vector<double> pb(n, 0.0);
     for (int i = 0; i < n; ++i) {
         pb[i] = b[p[i]];
         std::cout << "  Pb(" << (i + 1) << ") = b(" << (p[i] + 1) << ") = " << valueWithFraction(pb[i]) << '\n';
     }
 
-    std::cout << "\nPaso 6: Sustitucion hacia adelante (Lv = Pb)\n";
+    printSection("Paso 6: Sustitucion hacia adelante (Lv = Pb)");
     std::vector<double> y(n, 0.0);
     for (int i = 0; i < n; ++i) {
         double sum = pb[i];
@@ -331,7 +611,7 @@ int main() {
         std::cout << "    v(" << (i + 1) << ") = " << valueWithFraction(y[i]) << '\n';
     }
 
-    std::cout << "\nPaso 7: Sustitucion hacia atras (Ux = v)\n";
+    printSection("Paso 7: Sustitucion hacia atras (Ux = v)");
     std::vector<double> x(n, 0.0);
     for (int i = n - 1; i >= 0; --i) {
         if (std::abs(U[i][i]) < 1e-12) {
@@ -357,7 +637,7 @@ int main() {
                   << " = " << valueWithFraction(x[i]) << '\n';
     }
 
-    std::cout << "\nPaso 8: Resultado final\n";
+    printSection("Paso 8: Resultado final");
     std::cout << "Vector solucion (fraccion = decimal):\n";
     for (int i = 0; i < n; ++i) {
         std::cout << "  " << vars[static_cast<std::size_t>(i)] << " = " << valueWithFraction(x[i]) << '\n';
@@ -365,7 +645,7 @@ int main() {
     printVectorFraction(x, "Vector solucion - Fracciones:");
     printVectorDecimal(x, "Vector solucion - Decimales:");
 
-    std::cout << "\nPaso 9: Verificacion de factorizacion (P*A vs L*U)\n";
+    printSection("Paso 9: Verificacion de factorizacion (P*A vs L*U)");
     Matrix pA(n, std::vector<double>(n, 0.0));
     for (int i = 0; i < n; ++i) {
         pA[i] = A[p[i]];
@@ -381,7 +661,7 @@ int main() {
     printMatrixDecimal(diffPA_LU, "Diferencia (P*A - L*U) - Decimales:");
     std::cout << "Error maximo |P*A - L*U| = " << valueWithFraction(maxAbs(diffPA_LU)) << '\n';
 
-    std::cout << "\nPaso 10: Verificacion de constantes (Ax vs b)\n";
+    printSection("Paso 10: Verificacion de constantes (Ax vs b)");
     double maxResidual = 0.0;
     for (int i = 0; i < n; ++i) {
         double lhs = 0.0;
@@ -395,6 +675,8 @@ int main() {
                   << " ; residual = " << valueWithFraction(residual) << '\n';
     }
     std::cout << "Error maximo |Ax - b| = " << valueWithFraction(maxResidual) << '\n';
+
+    printTitle("FIN DE LA DEMOSTRACION");
 
     return 0;
 }
