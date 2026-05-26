@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LU - Factorización</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f2f5;color:#1a1a2e;padding:20px;line-height:1.5}
+.container{max-width:800px;margin:0 auto}
+h1{text-align:center;font-size:26px;color:#1a1a2e;margin-bottom:4px}
+.sub{text-align:center;color:#666;font-size:13px;margin-bottom:20px}
+
+/* Cards */
+.card{background:#fff;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:16px;overflow:hidden}
+.card-h{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:14px 20px;font-size:15px;font-weight:600}
+.card-h.green{background:linear-gradient(135deg,#11998e,#38ef7d);color:#fff}
+.card-h.orange{background:linear-gradient(135deg,#f2994a,#f2c94a)}
+.card-b{padding:16px 20px}
+
+/* Form */
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.row label{font-weight:500;font-size:14px;color:#333;min-width:120px}
+.row input[type=number]{padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:14px;width:60px;outline:0}
+.row input[type=number]:focus{border-color:#1a1a2e;box-shadow:0 0 0 3px rgba(26,26,46,.1)}
+.row input[type=text]{padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:14px;outline:0;flex:1;font-family:Consolas,monospace}
+.row input[type=text]:focus{border-color:#1a1a2e;box-shadow:0 0 0 3px rgba(26,26,46,.1)}
+.btn{padding:9px 22px;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;color:#fff}
+.btn-primary{background:#1a1a2e}
+.btn-primary:hover{background:#16213e;transform:translateY(-1px)}
+.btn-success{background:#11998e}
+.btn-success:hover{background:#0d8a7a;transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:default;transform:none!important}
+.btn-sm{padding:6px 14px;font-size:13px}
+
+/* Equation fields */
+.eq-grid{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.eq-r{display:flex;align-items:center;gap:6px}
+.eq-l{font-weight:600;font-size:14px;color:#888;min-width:40px;text-align:right}
+
+/* Output */
+#output{display:none}
+#output.show{display:block}
+.sec{margin:14px 0}
+.sec-title{font-size:16px;font-weight:700;color:#1a1a2e;padding-bottom:6px;border-bottom:2px solid #1a1a2e;margin-bottom:10px}
+.sec-title.g{color:#11998e;border-color:#11998e}
+
+/* Matrix */
+.matrix{font-family:Consolas,monospace;font-size:13px;background:#f8f9fa;padding:8px 12px;border-radius:6px;display:inline-block;line-height:1.8;border:1px solid #e9ecef}
+.matrix .r{white-space:nowrap}
+.matrix .r:before{content:"| ";color:#999}
+.matrix .r:after{content:" |";color:#999}
+.matrix .n{display:inline-block;min-width:50px;text-align:right;padding:0 3px}
+
+/* Steps */
+.step-box{background:#f8f9fa;border:1px solid #e9ecef;border-radius:6px;padding:10px 14px;margin:6px 0;font-family:Consolas,monospace;font-size:13px;white-space:pre-wrap;overflow-x:auto}
+
+/* Table */
+table.t{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+table.t th{background:#f0f2f5;padding:8px 10px;text-align:left;font-weight:600;color:#555;border-bottom:2px solid #ddd}
+table.t td{padding:8px 10px;border-bottom:1px solid #f0f0f0}
+table.t tr:hover td{background:#f8f9ff}
+
+/* Tags */
+.tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.tag-ok{background:#d4edda;color:#155724}
+.tag-fail{background:#f8d7da;color:#721c24}
+.tag-info{background:#e2e3f3;color:#1a1a2e}
+
+/* Summary */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.s-card{background:#f8f9fa;border-radius:8px;padding:14px;text-align:center;border:1px solid #e9ecef}
+.s-card .l{font-size:11px;color:#999;text-transform:uppercase}
+.s-card .v{font-size:22px;font-weight:700;margin:4px 0}
+.s-card .v.g{color:#11998e}
+.s-card .v.r{color:#dc3545}
+
+/* Steps nav */
+.steps{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+.steps .s{padding:6px 14px;border:2px solid #e9ecef;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:#999;transition:all .2s}
+.steps .s:hover{border-color:#1a1a2e;color:#1a1a2e}
+.steps .s.on{border-color:#1a1a2e;background:#1a1a2e;color:#fff}
+.steps .s.done{background:#d4edda;border-color:#11998e;color:#11998e}
+
+/* Scroll to section */
+html{scroll-behavior:smooth}
+.sec{scroll-margin-top:16px}
+
+.footer{text-align:center;color:#999;font-size:12px;margin-top:20px;padding:12px}
+
+@media(max-width:600px){
+  body{padding:10px}
+  .card-b{padding:12px}
+  .row{flex-direction:column;align-items:stretch}
+  .row input[type=text]{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>LU &mdash; Factorizaci&oacute;n</h1>
+  <p class="sub">Resoluci&oacute;n paso a paso de sistemas de ecuaciones lineales</p>
+
+  <!-- Input -->
+  <div class="card" id="cardInput">
+    <div class="card-h">Configuraci&oacute;n</div>
+    <div class="card-b">
+      <div class="row">
+        <label>Ecuaciones (n):</label>
+        <input type="number" id="inputN" value="3" min="2" max="20">
+        <button class="btn btn-primary btn-sm" onclick="gen()">Generar</button>
+      </div>
+      <div id="eqs" class="eq-grid"></div>
+      <button class="btn btn-success" id="btnSol" onclick="sol()">Resolver</button>
+      <div style="margin-top:8px;font-size:12px;color:#999">Ej: <code>2x+5y+7z=0</code></div>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div id="output">
+    <div class="card" id="cardOut">
+      <div class="card-h green" id="outHdr">
+        <span>Resultados</span>
+        <span id="badge"></span>
+      </div>
+      <div class="card-b">
+        <div id="summary"></div>
+        <div id="sSystem"></div>
+        <div id="sMatrix"></div>
+        <div id="sLU"></div>
+        <div id="sForward"></div>
+        <div id="sBack"></div>
+        <div id="sVerify"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">LU &mdash; Factorizaci&oacute;n con pivoteo parcial</div>
+</div>
+
+<script>
+const EPS = 1e-12;
+
+function parseEq(s) {
+  let c = '';
+  for (let ch of s) if (!/\s/.test(ch)) c += ch;
+  let ep = c.indexOf('=');
+  if (ep < 0 || c.indexOf('=', ep+1) >= 0) return {err: "Debe tener un '='"};
+  let lhs = c.slice(0,ep), rhs = c.slice(ep+1);
+  if (!lhs || !rhs) return {err: "Expresion a ambos lados"};
+
+  function parseSide(side) {
+    let cs = {}, k = 0, or = [], i = 0, n = side.length;
+    while (i < n) {
+      let sign = 1;
+      if (side[i] === '+' || side[i] === '-') { sign = side[i] === '-' ? -1 : 1; i++; if (i >= n) return {err: "Signo sin termino"}; }
+      let ns = i, dot = false;
+      while (i < n) { let ch = side[i]; if (ch >= '0' && ch <= '9') { i++; continue; } if (ch === '.') { if (dot) return {err: "Dos puntos"}; dot = true; i++; continue; } break; }
+      let hn = i > ns, nv = 1;
+      if (hn) { let t = side.slice(ns,i); if (t === '.') return {err: "Decimal solo"}; nv = parseFloat(t); if (isNaN(nv)) return {err: "Numero"}; }
+      let hv = false, vn = '';
+      if (i < n && /[a-zA-Z_]/.test(side[i])) { let vs = i; i++; while (i < n && /[a-zA-Z0-9_]/.test(side[i])) i++; vn = side.slice(vs,i); hv = true; }
+      if (!hn && !hv) return {err: "Termino invalido"};
+      let v = sign * nv;
+      if (hv) { cs[vn] = (cs[vn]||0) + v; if (!or.includes(vn)) or.push(vn); }
+      else k += v;
+      if (i < n && side[i] !== '+' && side[i] !== '-') return {err: "Falta +/-"};
+    }
+    return {coeffs:cs, constant:k, order:or};
+  }
+
+  let L = parseSide(lhs);
+  if (L.err) return {err: "Izquierda: "+L.err};
+  let R = parseSide(rhs);
+  if (R.err) return {err: "Derecha: "+R.err};
+
+  let all = [...L.order];
+  R.order.forEach(v => { if (!all.includes(v)) all.push(v); });
+  let res = {}, resOrder = [];
+  all.forEach(v => {
+    let d = (L.coeffs[v]||0) - (R.coeffs[v]||0);
+    if (Math.abs(d) > EPS) { res[v] = d; resOrder.push(v); }
+  });
+  return {coeffs:res, order:resOrder, indep: R.constant - L.constant};
+}
+
+function fmt(v, p=6) {
+  if (Math.abs(v) < EPS) return '0';
+  return Number(v.toFixed(p)).toString();
+}
+
+function eqStr(row, k, vars) {
+  let p = [];
+  vars.forEach((v,j) => {
+    if (Math.abs(row[j]) < EPS) return;
+    let a = Math.abs(row[j]);
+    let s = row[j] > 0 ? (p.length ? '+' : '') : '-';
+    let val = a === 1 ? '' : fmt(a,3);
+    p.push(s + val + v);
+  });
+  return (p.join(' ') || '0') + ' = ' + fmt(k,3);
+}
+
+function matHtml(M, label, vars) {
+  let n = M.length;
+  let h = '<div style="margin:10px 0"><strong>'+label+'</strong></div><div class="matrix">';
+  M.forEach((row,i) => {
+    h += '<div class="r">';
+    row.forEach(v => { h += '<span class="n">'+fmt(v,4)+'</span>'; });
+    h += '</div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+function vecHtml(v, label, names) {
+  let h = '<div style="margin:10px 0"><strong>'+label+'</strong></div><div class="matrix">';
+  v.forEach((val,i) => {
+    let nm = names && names[i] ? '  <span style="color:#999;font-family:sans-serif">('+names[i]+')</span>' : '';
+    h += '<div class="r"><span class="n">'+fmt(val,6)+'</span>'+nm+'</div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+function mul(A, B) {
+  let n = A.length, R = Array.from({length:n},()=>Array(n).fill(0));
+  for (let i=0;i<n;i++) for (let j=0;j<n;j++) for (let k=0;k<n;k++) R[i][j] += A[i][k]*B[k][j];
+  return R;
+}
+function sub(A, B) {
+  return A.map((row,i)=>row.map((v,j)=>v-B[i][j]));
+}
+function maxA(M) {
+  let m=0; M.forEach(r=>r.forEach(v=>m=Math.max(m,Math.abs(v)))); return m;
+}
+
+let n = 0;
+
+function gen() {
+  n = parseInt(document.getElementById('inputN').value);
+  if (n<2||n>20||isNaN(n)) { alert('Entre 2 y 20'); return; }
+  let c = document.getElementById('eqs');
+  c.innerHTML = '';
+  for (let i=0;i<n;i++) {
+    let d = document.createElement('div'); d.className = 'eq-r';
+    let l = document.createElement('span'); l.className = 'eq-l'; l.textContent = (i+1)+':';
+    let inp = document.createElement('input'); inp.type = 'text'; inp.id = 'eq_'+i; inp.placeholder = 'Ej: 2x+5y+7z=0';
+    inp.onkeydown = e => { if (e.key === 'Enter') sol(); };
+    d.appendChild(l); d.appendChild(inp); c.appendChild(d);
+  }
+  document.getElementById('output').classList.remove('show');
+  document.getElementById('btnSol').disabled = false;
+  setTimeout(()=>{let f=document.getElementById('eq_0'); if(f)f.focus();},100);
+}
+
+function sol() {
+  if (n<2) { alert('Genera primero'); return; }
+  let eqs = [];
+  for (let i=0;i<n;i++) {
+    let inp = document.getElementById('eq_'+i);
+    if (!inp || !inp.value.trim()) { alert('Ec '+(i+1)+' vacia'); if(inp)inp.focus(); return; }
+    eqs.push(inp.value.trim());
+  }
+
+  // Parse
+  let vars = [], ec = [], ei = [];
+  for (let i=0;i<n;i++) {
+    let r = parseEq(eqs[i]);
+    if (r.err) { alert('Error ec '+(i+1)+': '+r.err); return; }
+    ec.push(r.coeffs); ei.push(r.indep);
+    r.order.forEach(v=>{if(!vars.includes(v))vars.push(v);});
+  }
+  if (vars.length !== n) { alert(vars.length+' variables, esperaba '+n); return; }
+
+  // Build A, b
+  let A = [], b = [];
+  for (let i=0;i<n;i++) {
+    let row = [];
+    for (let j=0;j<n;j++) row.push(ec[i][vars[j]]||0);
+    A.push(row); b.push(ei[i]);
+  }
+
+  let out = '';
+
+  // Step 1: System
+  out += '<div class="sec"><div class="sec-title">Paso 1: Sistema de ecuaciones</div>';
+  out += '<table class="t"><thead><tr><th>#</th><th>Ecuación</th></tr></thead><tbody>';
+  for (let i=0;i<n;i++) out += '<tr><td>'+(i+1)+'</td><td style="font-family:Consolas,monospace">'+eqStr(A[i],b[i],vars)+'</td></tr>';
+  out += '</tbody></table>';
+  out += '<div style="margin-top:6px"><strong>Variables:</strong> ';
+  vars.forEach(v=>out+=v+' ');
+  out += '</div></div>';
+  document.getElementById('sSystem').innerHTML = out;
+
+  // Step 2: Matrix
+  out = '<div class="sec"><div class="sec-title">Paso 2: Matriz A y vector b</div>';
+  out += '<div style="display:flex;gap:25px;flex-wrap:wrap;align-items:flex-start">';
+  out += matHtml(A, 'Matriz A ('+n+'x'+n+')');
+  out += vecHtml(b, 'Vector b', vars.map((_,i)=>'b'+(i+1)));
+  out += '</div></div>';
+  document.getElementById('sMatrix').innerHTML = out;
+
+  // Step 3: LU
+  let U = A.map(r=>[...r]), L = Array.from({length:n},(_,i)=>{let r=Array(n).fill(0); r[i]=1; return r;}), p = Array.from({length:n},(_,i)=>i);
+  let luSteps = '';
+  for (let k=0;k<n-1;k++) {
+    let pivot=k, best=Math.abs(U[k][k]);
+    luSteps += '<strong style="color:#1a1a2e">Columna '+(k+1)+'</strong>\n';
+    for (let i=k;i<n;i++) { let cnd=Math.abs(U[i][k]); luSteps += '  |U('+(i+1)+','+(k+1)+')| = '+fmt(cnd,4)+'\n'; if (cnd>best) { best=cnd; pivot=i; } }
+    if (best<EPS) { luSteps += '\nERROR: pivote cero\n'; break; }
+    if (pivot!==k) { luSteps += '\n  Swap: fila '+(k+1)+' <-> '+(pivot+1)+'\n'; [U[k],U[pivot]]=[U[pivot],U[k]]; [p[k],p[pivot]]=[p[pivot],p[k]]; for (let j=0;j<k;j++) [L[k][j],L[pivot][j]]=[L[pivot][j],L[k][j]]; }
+    else luSteps += '\n  Sin intercambio\n';
+    for (let i=k+1;i<n;i++) { let f=U[i][k]/U[k][k]; L[i][k]=f; luSteps += '  L('+(i+1)+','+(k+1)+') = '+fmt(f,6)+'\n'; for (let j=k;j<n;j++) U[i][j]-=f*U[k][j]; }
+    luSteps += '\n';
+  }
+
+  out = '<div class="sec"><div class="sec-title">Paso 3: Factorización LU</div>';
+  out += '<div class="step-box">'+luSteps+'</div>';
+  out += '<div style="display:flex;gap:25px;flex-wrap:wrap;align-items:flex-start">';
+  out += matHtml(L, 'Matriz L (triangular inferior)');
+  out += matHtml(U, 'Matriz U (triangular superior)');
+  out += '</div></div>';
+  document.getElementById('sLU').innerHTML = out;
+
+  // Step 4: Forward
+  let pb = p.map(idx=>b[idx]);
+  let y = Array(n).fill(0);
+  let fwd = '';
+  for (let i=0;i<n;i++) { let a=0; for (let j=0;j<i;j++) a+=L[i][j]*y[j]; y[i]=pb[i]-a; fwd += '  y['+(i+1)+'] = '+fmt(y[i],6)+'\n'; }
+  out = '<div class="sec"><div class="sec-title">Paso 4: Sustitución adelante (Ly = Pb)</div>';
+  out += vecHtml(pb, 'Vector Pb (constantes reordenadas)', vars.map((_,i)=>'b'+(p[i]+1)));
+  out += '<div class="step-box">'+fwd+'</div>';
+  out += vecHtml(y, 'Vector y (solución de Ly = Pb)', vars.map((_,i)=>'y'+(i+1)));
+  out += '</div>';
+  document.getElementById('sForward').innerHTML = out;
+
+  // Step 5: Back
+  let x = Array(n).fill(0);
+  let bck = '';
+  for (let i=n-1;i>=0;i--) {
+    if (Math.abs(U[i][i])<EPS) { bck += 'ERROR: pivote cero\n'; break; }
+    let a=0; for (let j=i+1;j<n;j++) a+=U[i][j]*x[j];
+    x[i]=(y[i]-a)/U[i][i]; bck += '  '+vars[i]+' = '+fmt(x[i],10)+'\n';
+  }
+  out = '<div class="sec"><div class="sec-title g">Paso 5: Sustitución atrás (Ux = y)</div>';
+  out += '<div class="step-box">'+bck+'</div>';
+
+  // Results summary
+  out += '<div class="summary">';
+  for (let i=0;i<n;i++) out += '<div class="s-card"><div class="l">'+vars[i]+'</div><div class="v g">'+fmt(x[i],6)+'</div></div>';
+  out += '</div></div>';
+  document.getElementById('sBack').innerHTML = out;
+
+  // Step 6: Verify
+  let pA = p.map(idx=>[...A[idx]]);
+  let lU = mul(L,U);
+  let elu = maxA(sub(pA,lU));
+  let mr = 0;
+  for (let i=0;i<n;i++) { let l=0; for (let j=0;j<n;j++) l+=A[i][j]*x[j]; mr=Math.max(mr,Math.abs(l-b[i])); }
+  let pass = elu<1e-10 && mr<1e-10;
+
+  out = '<div class="sec"><div class="sec-title">Paso 6: Verificación</div>';
+  out += '<div style="display:flex;gap:25px;flex-wrap:wrap;align-items:flex-start">';
+  out += matHtml(pA, 'P×A (filas reordenadas)');
+  out += matHtml(lU, 'L×U');
+  out += '</div>';
+  out += '<div class="step-box">|P×A - L×U| = '+fmt(elu,6)+' '+(elu<1e-10?'<span class="tag tag-ok">OK</span>':'<span class="tag tag-fail">FALLA</span>')+'\n|Ax - b| = '+fmt(mr,6)+' '+(mr<1e-10?'<span class="tag tag-ok">OK</span>':'<span class="tag tag-fail">FALLA</span>')+'</div>';
+  out += '</div>';
+  document.getElementById('sVerify').innerHTML = out;
+
+  // Summary
+  document.getElementById('summary').innerHTML =
+    '<div class="summary">'+
+    '<div class="s-card"><div class="l">Sistema</div><div class="v">'+n+'×'+n+'</div></div>'+
+    '<div class="s-card"><div class="l">Variables</div><div class="v" style="font-size:16px">'+vars.join(', ')+'</div></div>'+
+    '<div class="s-card"><div class="l">Error máx</div><div class="v '+(pass?'g':'r')+'" style="font-size:18px">'+Math.max(elu,mr).toExponential(2)+'</div></div>'+
+    '<div class="s-card"><div class="l">Estado</div><div class="v '+(pass?'g':'r')+'" style="font-size:15px">'+(pass?'CORRECTO':'FALLA')+'</div></div>'+
+    '</div>';
+
+  document.getElementById('badge').innerHTML = pass ? '<span class="tag tag-ok">CORRECTO</span>' : '<span class="tag tag-fail">ERROR</span>';
+  document.getElementById('output').classList.add('show');
+  document.getElementById('cardOut').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+gen();
+</script>
+</body>
+</html>

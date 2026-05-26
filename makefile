@@ -11,6 +11,7 @@ CXXFLAGS := -std=c++17 -Wall -Wextra -O2
 # - prototipo-2.exe: demostracion paso a paso con sistema ingresado por usuario.
 # - prototipo-3.exe: demostracion paso a paso con interfaz simple y salida organizada.
 # - prototipo-4.exe: igual a prototipo-3 pero permite ejecutar varias operaciones seguidas.
+# - prototipo-web.html: pagina web standalone con el mismo solver (abrir con doble clic).
 TARGET_MAIN := bin/lu_solver.exe
 TARGET_DESCOMP := bin/descompocicon.exe
 TARGET_SUBSTITUTE := bin/substitute.exe
@@ -30,19 +31,8 @@ SRC_PROTO2 := src/prototipo-2.cpp
 SRC_PROTO3 := src/prototipo-3.cpp
 SRC_PROTO4 := src/prototipo-4.cpp
 
-.PHONY: all run run_descompocicon run_substitute run_ludecomp run_prototipo1 run_prototipo2 run_prototipo3 run_prototipo4 clean
+.PHONY: all run run_descompocicon run_substitute run_ludecomp run_prototipo1 run_prototipo2 run_prototipo3 run_prototipo4 run_web clean
 
-# Uso:
-# - make                  -> compila todos los programas
-# - make run              -> ejecuta el solver principal
-# - make run_descompocicon -> ejecuta el programa de descomposicion
-# - make run_substitute   -> ejecuta el programa de sustitucion
-# - make run_ludecomp     -> ejecuta Ludecomp completo con tolerancia
-# - make run_prototipo1   -> ejecuta demostracion paso a paso con ejemplos
-# - make run_prototipo2   -> ejecuta demostracion paso a paso con sistema del usuario
-# - make run_prototipo3   -> ejecuta demostracion paso a paso con salida organizada
-# - make run_prototipo4   -> ejecuta demostracion organizada y permite repetir operaciones
-# - make clean            -> elimina binarios generados
 all: $(TARGET_MAIN) $(TARGET_DESCOMP) $(TARGET_SUBSTITUTE) $(TARGET_LUDECOMP) $(TARGET_PROTO1) $(TARGET_PROTO2) $(TARGET_PROTO3) $(TARGET_PROTO4)
 
 $(TARGET_MAIN): $(SRC_MAIN)
@@ -92,6 +82,9 @@ run_prototipo3: $(TARGET_PROTO3)
 
 run_prototipo4: $(TARGET_PROTO4)
 	./$(TARGET_PROTO4)
+
+run_web:
+	powershell -Command "Start-Process (Resolve-Path 'prototipo-web.html').Path"
 
 clean:
 	rm -f $(TARGET_MAIN) $(TARGET_DESCOMP) $(TARGET_SUBSTITUTE) $(TARGET_LUDECOMP) $(TARGET_PROTO1) $(TARGET_PROTO2) $(TARGET_PROTO3) $(TARGET_PROTO4)
