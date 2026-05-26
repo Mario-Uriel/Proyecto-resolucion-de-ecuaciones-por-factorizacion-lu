@@ -8,11 +8,13 @@ CXXFLAGS := -std=c++17 -Wall -Wextra -O2
 # - substitute.exe: aplica el pseudocodigo de sustitucion sobre matriz LU compacta.
 # - ludecomp.exe: ejecuta Ludecomp completo (Decompose + Substitute con tol).
 # - prototipo-1.exe: demostracion paso a paso con ejemplos guiados.
+# - prototipo-2.exe: demostracion paso a paso con sistema ingresado por usuario.
 TARGET_MAIN := bin/lu_solver.exe
 TARGET_DESCOMP := bin/descompocicon.exe
 TARGET_SUBSTITUTE := bin/substitute.exe
 TARGET_LUDECOMP := bin/ludecomp.exe
 TARGET_PROTO1 := bin/prototipo-1.exe
+TARGET_PROTO2 := bin/prototipo-2.exe
 
 # Fuentes de cada ejecutable.
 SRC_MAIN := src/main.cpp
@@ -20,8 +22,9 @@ SRC_DESCOMP := src/descompocicon.cpp
 SRC_SUBSTITUTE := src/substitute.cpp
 SRC_LUDECOMP := src/ludecomp.cpp
 SRC_PROTO1 := src/prototipo-1.cpp
+SRC_PROTO2 := src/prototipo-2.cpp
 
-.PHONY: all run run_descompocicon run_substitute run_ludecomp run_prototipo1 clean
+.PHONY: all run run_descompocicon run_substitute run_ludecomp run_prototipo1 run_prototipo2 clean
 
 # Uso:
 # - make                  -> compila todos los programas
@@ -30,8 +33,9 @@ SRC_PROTO1 := src/prototipo-1.cpp
 # - make run_substitute   -> ejecuta el programa de sustitucion
 # - make run_ludecomp     -> ejecuta Ludecomp completo con tolerancia
 # - make run_prototipo1   -> ejecuta demostracion paso a paso con ejemplos
+# - make run_prototipo2   -> ejecuta demostracion paso a paso con sistema del usuario
 # - make clean            -> elimina binarios generados
-all: $(TARGET_MAIN) $(TARGET_DESCOMP) $(TARGET_SUBSTITUTE) $(TARGET_LUDECOMP) $(TARGET_PROTO1)
+all: $(TARGET_MAIN) $(TARGET_DESCOMP) $(TARGET_SUBSTITUTE) $(TARGET_LUDECOMP) $(TARGET_PROTO1) $(TARGET_PROTO2)
 
 $(TARGET_MAIN): $(SRC_MAIN)
 	$(CXX) $(CXXFLAGS) $(SRC_MAIN) -o $(TARGET_MAIN)
@@ -48,6 +52,9 @@ $(TARGET_LUDECOMP): $(SRC_LUDECOMP)
 $(TARGET_PROTO1): $(SRC_PROTO1)
 	$(CXX) $(CXXFLAGS) $(SRC_PROTO1) -o $(TARGET_PROTO1)
 
+$(TARGET_PROTO2): $(SRC_PROTO2)
+	$(CXX) $(CXXFLAGS) $(SRC_PROTO2) -o $(TARGET_PROTO2)
+
 run: $(TARGET_MAIN)
 	./$(TARGET_MAIN)
 
@@ -63,5 +70,8 @@ run_ludecomp: $(TARGET_LUDECOMP)
 run_prototipo1: $(TARGET_PROTO1)
 	./$(TARGET_PROTO1)
 
+run_prototipo2: $(TARGET_PROTO2)
+	./$(TARGET_PROTO2)
+
 clean:
-	rm -f $(TARGET_MAIN) $(TARGET_DESCOMP) $(TARGET_SUBSTITUTE) $(TARGET_LUDECOMP) $(TARGET_PROTO1)
+	rm -f $(TARGET_MAIN) $(TARGET_DESCOMP) $(TARGET_SUBSTITUTE) $(TARGET_LUDECOMP) $(TARGET_PROTO1) $(TARGET_PROTO2)

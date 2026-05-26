@@ -54,26 +54,49 @@ std::string toFraction(double value) {
     return std::to_string(numerator) + "/" + std::to_string(denominator);
 }
 
-std::string valueWithFraction(double value) {
+std::string valueDecimal(double value) {
     std::ostringstream out;
-    out << std::fixed << std::setprecision(6) << value << " (" << toFraction(value) << ")";
+    out << std::fixed << std::setprecision(6) << value;
     return out.str();
 }
 
-void printMatrix(const Matrix& m, const std::string& title) {
+std::string valueWithFraction(double value) {
+    std::ostringstream out;
+    out << toFraction(value) << " = " << valueDecimal(value);
+    return out.str();
+}
+
+void printMatrixDecimal(const Matrix& m, const std::string& title) {
     std::cout << title << "\n";
     for (const auto& row : m) {
         for (double v : row) {
-            std::cout << std::setw(22) << valueWithFraction(v) << ' ';
+            std::cout << std::setw(14) << valueDecimal(v) << ' ';
         }
         std::cout << '\n';
     }
 }
 
-void printVector(const std::vector<double>& v, const std::string& title) {
+void printMatrixFraction(const Matrix& m, const std::string& title) {
+    std::cout << title << "\n";
+    for (const auto& row : m) {
+        for (double v : row) {
+            std::cout << std::setw(14) << toFraction(v) << ' ';
+        }
+        std::cout << '\n';
+    }
+}
+
+void printVectorDecimal(const std::vector<double>& v, const std::string& title) {
     std::cout << title << "\n";
     for (std::size_t i = 0; i < v.size(); ++i) {
-        std::cout << "  [" << (i + 1) << "] = " << valueWithFraction(v[i]) << '\n';
+        std::cout << "  [" << (i + 1) << "] = " << valueDecimal(v[i]) << '\n';
+    }
+}
+
+void printVectorFraction(const std::vector<double>& v, const std::string& title) {
+    std::cout << title << "\n";
+    for (std::size_t i = 0; i < v.size(); ++i) {
+        std::cout << "  [" << (i + 1) << "] = " << toFraction(v[i]) << '\n';
     }
 }
 
@@ -199,8 +222,11 @@ int main() {
         std::cout << "    b(" << (i + 1) << ") = " << valueWithFraction(ex.b[i])
                   << " (constante independiente)\n";
     }
-    printMatrix(ex.A, "Matriz A:");
-    printVector(ex.b, "Vector b:");
+    std::cout << "\n  Resumen de entrada (presentacion separada):\n";
+    printMatrixFraction(ex.A, "  Matriz A - Fracciones:");
+    printMatrixDecimal(ex.A, "  Matriz A - Decimales:");
+    printVectorFraction(ex.b, "  Vector b - Fracciones:");
+    printVectorDecimal(ex.b, "  Vector b - Decimales:");
 
     Matrix U = ex.A;
     Matrix L(n, std::vector<double>(n, 0.0));
@@ -259,13 +285,17 @@ int main() {
             }
         }
 
-        printMatrix(L, "  L parcial:");
-        printMatrix(U, "  U parcial:");
+        printMatrixFraction(L, "  L parcial - Fracciones:");
+        printMatrixDecimal(L, "  L parcial - Decimales:");
+        printMatrixFraction(U, "  U parcial - Fracciones:");
+        printMatrixDecimal(U, "  U parcial - Decimales:");
     }
 
     std::cout << "\nPaso 4: Matrices finales L y U\n";
-    printMatrix(L, "Matriz L final:");
-    printMatrix(U, "Matriz U final:");
+    printMatrixFraction(L, "Matriz L final - Fracciones:");
+    printMatrixDecimal(L, "Matriz L final - Decimales:");
+    printMatrixFraction(U, "Matriz U final - Fracciones:");
+    printMatrixDecimal(U, "Matriz U final - Decimales:");
 
     std::cout << "\nPaso 5: Reordenar terminos constantes (Pb)\n";
     std::vector<double> pb(n, 0.0);
@@ -318,10 +348,12 @@ int main() {
     }
 
     std::cout << "\nPaso 8: Resultado final\n";
-    std::cout << "Vector solucion (variables originales):\n";
+    std::cout << "Vector solucion (fraccion = decimal):\n";
     for (int i = 0; i < n; ++i) {
         std::cout << "  " << vars[static_cast<std::size_t>(i)] << " = " << valueWithFraction(x[i]) << '\n';
     }
+    printVectorFraction(x, "Vector solucion - Fracciones:");
+    printVectorDecimal(x, "Vector solucion - Decimales:");
 
     std::cout << "\nPaso 9: Verificacion de factoracion (P*A vs L*U)\n";
     Matrix pA(n, std::vector<double>(n, 0.0));
@@ -331,9 +363,12 @@ int main() {
     const Matrix lU = multiply(L, U);
     const Matrix diffPA_LU = subtract(pA, lU);
 
-    printMatrix(pA, "Matriz P*A:");
-    printMatrix(lU, "Matriz L*U:");
-    printMatrix(diffPA_LU, "Diferencia (P*A - L*U):");
+    printMatrixFraction(pA, "Matriz P*A - Fracciones:");
+    printMatrixDecimal(pA, "Matriz P*A - Decimales:");
+    printMatrixFraction(lU, "Matriz L*U - Fracciones:");
+    printMatrixDecimal(lU, "Matriz L*U - Decimales:");
+    printMatrixFraction(diffPA_LU, "Diferencia (P*A - L*U) - Fracciones:");
+    printMatrixDecimal(diffPA_LU, "Diferencia (P*A - L*U) - Decimales:");
     std::cout << "Error maximo |P*A - L*U| = " << valueWithFraction(maxAbs(diffPA_LU)) << '\n';
 
     std::cout << "\nPaso 10: Verificacion de constantes (Ax vs b)\n";
