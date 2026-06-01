@@ -518,42 +518,17 @@ int main() {
 
     Matrix U = A;
     Matrix L(n, std::vector<double>(n, 0.0));
-    std::vector<int> p(n, 0);
     for (int i = 0; i < n; ++i) {
-        p[i] = i;
         L[i][i] = 1.0;
     }
 
-    printSection("Paso 3: Calculo de L y U (eliminacion gaussiana con redondeo parcial)");
+    printSection("Paso 3: Calculo de L y U (eliminacion gaussiana sin redondeo)");
     for (int k = 0; k < n - 1; ++k) {
-        int pivot = k;
-        double best = std::abs(U[k][k]);
+        std::cout << "\n  Columna " << (k + 1) << ":\n";
 
-        std::cout << "\n  Columna " << (k + 1) << ": seleccion de redondeo\n";
-        for (int i = k; i < n; ++i) {
-            const double candidate = std::abs(U[i][k]);
-            std::cout << "    |U(" << (i + 1) << "," << (k + 1) << ")| = " << valueWithFraction(candidate)
-                      << '\n';
-            if (candidate > best) {
-                best = candidate;
-                pivot = i;
-            }
-        }
-
-        if (best < 1e-12) {
-            std::cerr << "Error: redondeo casi cero; no se puede continuar.\n";
+        if (std::abs(U[k][k]) < 1e-12) {
+            std::cerr << "Error: pivote casi cero; no se puede continuar.\n";
             return 1;
-        }
-
-        if (pivot != k) {
-            std::cout << "    Intercambio: fila " << (k + 1) << " <-> fila " << (pivot + 1) << '\n';
-            std::swap(U[k], U[pivot]);
-            std::swap(p[k], p[pivot]);
-            for (int j = 0; j < k; ++j) {
-                std::swap(L[k][j], L[pivot][j]);
-            }
-        } else {
-            std::cout << "    No hay intercambio de filas\n";
         }
 
         for (int i = k + 1; i < n; ++i) {
@@ -567,17 +542,13 @@ int main() {
                 const double before = U[i][j];
                 const double term = factor * U[k][j];
                 U[i][j] = before - term;
-                std::cout << "      U(" << (i + 1) << "," << (j + 1) << ") <- "
-                          << valueWithFraction(before) << " - (" << valueWithFraction(factor)
-                          << " * " << valueWithFraction(U[k][j])
-                          << ") = " << valueWithFraction(U[i][j]) << '\n';
+                std::cout << "      U(" << (i + 1) << "," << (j + 1) << "): "
+                          << valueDecimal(before) << " - (" << valueDecimal(factor)
+                          << " * " << valueDecimal(U[k][j])
+                          << ") = " << valueDecimal(U[i][j]) << '\n';
             }
         }
 
-        printMatrixFraction(L, "  L parcial - Fracciones:");
-        printMatrixDecimal(L, "  L parcial - Decimales:");
-        printMatrixFraction(U, "  U parcial - Fracciones:");
-        printMatrixDecimal(U, "  U parcial - Decimales:");
     }
 
     printSection("Paso 4: Matrices finales L y U");
@@ -586,32 +557,25 @@ int main() {
     printMatrixFraction(U, "Matriz U final - Fracciones:");
     printMatrixDecimal(U, "Matriz U final - Decimales:");
 
-    printSection("Paso 5: Reordenar terminos constantes (Pb)");
-    std::vector<double> pb(n, 0.0);
-    for (int i = 0; i < n; ++i) {
-        pb[i] = b[p[i]];
-        std::cout << "  Pb(" << (i + 1) << ") = b(" << (p[i] + 1) << ") = " << valueWithFraction(pb[i]) << '\n';
-    }
-
-    printSection("Paso 6: Sustitucion hacia adelante (Lv = Pb)");
+    printSection("Paso 5: Sustitucion hacia adelante (Lv = b)");
     std::vector<double> y(n, 0.0);
     for (int i = 0; i < n; ++i) {
-        double sum = pb[i];
-        std::cout << "  v(" << (i + 1) << "): iniciar con Pb(" << (i + 1) << ") = " << valueWithFraction(sum)
+        double sum = b[i];
+        std::cout << "  v(" << (i + 1) << "): iniciar con b(" << (i + 1) << ") = " << valueWithFraction(sum)
                   << '\n';
         for (int j = 0; j < i; ++j) {
             const double term = L[i][j] * y[j];
             sum -= term;
-            std::cout << "    restar L(" << (i + 1) << "," << (j + 1) << ")*v(" << (j + 1) << ")"
-                      << " = " << valueWithFraction(L[i][j]) << "*" << valueWithFraction(y[j])
-                      << " = " << valueWithFraction(term)
-                      << " -> " << valueWithFraction(sum) << '\n';
+            std::cout << "    restar L(" << (i + 1) << "," << (j + 1) << ")*v(" << (j + 1) << "): "
+                      << valueDecimal(L[i][j]) << " * " << valueDecimal(y[j])
+                      << " = " << valueDecimal(term)
+                      << "  ->  " << valueDecimal(sum) << '\n';
         }
         y[i] = sum;
-        std::cout << "    v(" << (i + 1) << ") = " << valueWithFraction(y[i]) << '\n';
+        std::cout << "    v(" << (i + 1) << ") = " << valueDecimal(y[i]) << '\n';
     }
 
-    printSection("Paso 7: Sustitucion hacia atras (Ux = v)");
+    printSection("Paso 6: Sustitucion hacia atras (Ux = v)");
     std::vector<double> x(n, 0.0);
     for (int i = n - 1; i >= 0; --i) {
         if (std::abs(U[i][i]) < 1e-12) {
@@ -621,23 +585,23 @@ int main() {
 
         double sum = y[i];
         std::cout << "  " << vars[static_cast<std::size_t>(i)]
-                  << ": iniciar con v(" << (i + 1) << ") = " << valueWithFraction(sum) << '\n';
+                  << ": iniciar con v(" << (i + 1) << ") = " << valueDecimal(sum) << '\n';
         for (int j = i + 1; j < n; ++j) {
             const double term = U[i][j] * x[j];
             sum -= term;
             std::cout << "    restar U(" << (i + 1) << "," << (j + 1) << ")*"
-                      << vars[static_cast<std::size_t>(j)]
-                      << " = " << valueWithFraction(U[i][j]) << "*" << valueWithFraction(x[j])
-                      << " = " << valueWithFraction(term)
-                      << " -> " << valueWithFraction(sum) << '\n';
+                      << vars[static_cast<std::size_t>(j)] << ": "
+                      << valueDecimal(U[i][j]) << " * " << valueDecimal(x[j])
+                      << " = " << valueDecimal(term)
+                      << "  ->  " << valueDecimal(sum) << '\n';
         }
         x[i] = sum / U[i][i];
         std::cout << "    " << vars[static_cast<std::size_t>(i)] << " = "
-                  << valueWithFraction(sum) << " / " << valueWithFraction(U[i][i])
-                  << " = " << valueWithFraction(x[i]) << '\n';
+                  << valueDecimal(sum) << " / " << valueDecimal(U[i][i])
+                  << " = " << valueDecimal(x[i]) << '\n';
     }
 
-    printSection("Paso 8: Resultado final");
+    printSection("Paso 7: Resultado final");
     std::cout << "Vector solucion (fraccion = decimal):\n";
     for (int i = 0; i < n; ++i) {
         std::cout << "  " << vars[static_cast<std::size_t>(i)] << " = " << valueWithFraction(x[i]) << '\n';
@@ -645,23 +609,20 @@ int main() {
     printVectorFraction(x, "Vector solucion - Fracciones:");
     printVectorDecimal(x, "Vector solucion - Decimales:");
 
-    printSection("Paso 9: Verificacion de factorizacion (P*A vs L*U)");
-    Matrix pA(n, std::vector<double>(n, 0.0));
-    for (int i = 0; i < n; ++i) {
-        pA[i] = A[p[i]];
-    }
+    printSection("Paso 8: Verificacion de factorizacion (A vs L*U)");
     const Matrix lU = multiply(L, U);
-    const Matrix diffPA_LU = subtract(pA, lU);
+    const Matrix diffA_LU = subtract(A, lU);
 
-    printMatrixFraction(pA, "Matriz P*A - Fracciones:");
-    printMatrixDecimal(pA, "Matriz P*A - Decimales:");
+    printMatrixFraction(A, "Matriz A - Fracciones:");
+    printMatrixDecimal(A, "Matriz A - Decimales:");
     printMatrixFraction(lU, "Matriz L*U - Fracciones:");
     printMatrixDecimal(lU, "Matriz L*U - Decimales:");
-    printMatrixFraction(diffPA_LU, "Diferencia (P*A - L*U) - Fracciones:");
-    printMatrixDecimal(diffPA_LU, "Diferencia (P*A - L*U) - Decimales:");
-    std::cout << "Error maximo |P*A - L*U| = " << valueWithFraction(maxAbs(diffPA_LU)) << '\n';
+    printMatrixFraction(diffA_LU, "Diferencia (A - L*U) - Fracciones:");
+    printMatrixDecimal(diffA_LU, "Diferencia (A - L*U) - Decimales:");
+    double err = maxAbs(diffA_LU);
+    std::cout << "Error maximo |A - L*U| = " << valueWithFraction(err) << '\n';
 
-    printSection("Paso 10: Verificacion de constantes (Ax vs b)");
+    printSection("Paso 9: Verificacion de constantes (Ax vs b)");
     double maxResidual = 0.0;
     for (int i = 0; i < n; ++i) {
         double lhs = 0.0;

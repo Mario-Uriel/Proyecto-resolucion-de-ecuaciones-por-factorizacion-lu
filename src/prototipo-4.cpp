@@ -447,41 +447,17 @@ bool executeOneOperation(int operationNumber) {
 
     Matrix U = A;
     Matrix L(n, std::vector<double>(n, 0.0));
-    std::vector<int> p(n, 0);
     for (int i = 0; i < n; ++i) {
         L[i][i] = 1.0;
-        p[i] = i;
     }
 
-    printSection("Paso 3: Factorizacion LU con redondeo parcial");
+    printSection("Paso 3: Factorizacion LU sin redondeo");
     for (int k = 0; k < n - 1; ++k) {
-        int pivot = k;
-        double best = std::abs(U[k][k]);
-
         std::cout << "\nColumna " << (k + 1) << ":\n";
-        for (int i = k; i < n; ++i) {
-            const double candidate = std::abs(U[i][k]);
-            std::cout << "  |U(" << (i + 1) << "," << (k + 1) << ")| = " << valueDecimal(candidate) << '\n';
-            if (candidate > best) {
-                best = candidate;
-                pivot = i;
-            }
-        }
 
-        if (best < 1e-12) {
-            std::cerr << "Error: redondeo casi cero.\n";
+        if (std::abs(U[k][k]) < 1e-12) {
+            std::cerr << "Error: pivote casi cero.\n";
             return false;
-        }
-
-        if (pivot != k) {
-            std::cout << "  Intercambio de filas: " << (k + 1) << " <-> " << (pivot + 1) << '\n';
-            std::swap(U[k], U[pivot]);
-            std::swap(p[k], p[pivot]);
-            for (int j = 0; j < k; ++j) {
-                std::swap(L[k][j], L[pivot][j]);
-            }
-        } else {
-            std::cout << "  Sin intercambio de filas\n";
         }
 
         for (int i = k + 1; i < n; ++i) {
@@ -493,34 +469,25 @@ bool executeOneOperation(int operationNumber) {
             }
         }
 
-        printMatrixPretty(L, "  L parcial:", 4);
-        printMatrixPretty(U, "  U parcial:", 4);
     }
 
     printSection("Paso 4: Matrices finales L y U");
     printMatrixPretty(L, "Matriz L:", 6);
     printMatrixPretty(U, "Matriz U:", 6);
 
-    printSection("Paso 5: Reordenar constantes (Pb)");
-    std::vector<double> pb(n, 0.0);
-    for (int i = 0; i < n; ++i) {
-        pb[i] = b[p[i]];
-        std::cout << "  Pb(" << (i + 1) << ") = b(" << (p[i] + 1) << ") = " << valueDecimal(pb[i]) << '\n';
-    }
-
-    printSection("Paso 6: Sustitucion hacia adelante (Lv = Pb)");
+    printSection("Paso 5: Sustitucion hacia adelante (Lv = b)");
     std::vector<double> y(n, 0.0);
     for (int i = 0; i < n; ++i) {
         double accum = 0.0;
         for (int j = 0; j < i; ++j) {
             accum += L[i][j] * y[j];
         }
-        y[i] = pb[i] - accum;
-        std::cout << "  v(" << (i + 1) << ") = Pb(" << (i + 1) << ") - suma = " << valueDecimal(y[i]) << '\n';
+        y[i] = b[i] - accum;
+        std::cout << "  v(" << (i + 1) << ") = b(" << (i + 1) << ") - suma = " << valueDecimal(y[i]) << '\n';
     }
     printVectorPretty(y, "Vector intermedio v:");
 
-    printSection("Paso 7: Sustitucion hacia atras (Ux = v)");
+    printSection("Paso 6: Sustitucion hacia atras (Ux = v)");
     std::vector<double> x(n, 0.0);
     for (int i = n - 1; i >= 0; --i) {
         if (std::abs(U[i][i]) < 1e-12) {
@@ -536,26 +503,22 @@ bool executeOneOperation(int operationNumber) {
         std::cout << "  " << vars[static_cast<std::size_t>(i)] << " = " << valueDecimal(x[i]) << '\n';
     }
 
-    printSection("Paso 8: Resultado final");
+    printSection("Paso 7: Resultado final");
     for (int i = 0; i < n; ++i) {
         std::cout << "  " << vars[static_cast<std::size_t>(i)] << " = " << valueDecimal(x[i]) << '\n';
     }
     printVectorPretty(x, "Vector solucion x:");
 
-    printSection("Paso 9: Verificacion P*A vs L*U");
-    Matrix pA(n, std::vector<double>(n, 0.0));
-    for (int i = 0; i < n; ++i) {
-        pA[i] = A[p[i]];
-    }
+    printSection("Paso 8: Verificacion A vs L*U");
     const Matrix lU = multiply(L, U);
-    const Matrix diffPA_LU = subtract(pA, lU);
+    const Matrix diffA_LU = subtract(A, lU);
 
-    printMatrixPretty(pA, "Matriz P*A:", 6);
+    printMatrixPretty(A, "Matriz A:", 6);
     printMatrixPretty(lU, "Matriz L*U:", 6);
-    printMatrixPretty(diffPA_LU, "Diferencia (P*A - L*U):", 6);
-    std::cout << "Error maximo |P*A - L*U| = " << valueDecimal(maxAbs(diffPA_LU)) << '\n';
+    printMatrixPretty(diffA_LU, "Diferencia (A - L*U):", 6);
+    std::cout << "Error maximo |A - L*U| = " << valueDecimal(maxAbs(diffA_LU)) << '\n';
 
-    printSection("Paso 10: Verificacion Ax vs b");
+    printSection("Paso 9: Verificacion Ax vs b");
     double maxResidual = 0.0;
     for (int i = 0; i < n; ++i) {
         double lhs = 0.0;

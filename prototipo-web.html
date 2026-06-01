@@ -135,7 +135,7 @@ html{scroll-behavior:smooth}
     </div>
   </div>
 
-  <div class="footer">LU &mdash; Factorizaci&oacute;n con redondeo parcial</div>
+  <div class="footer">LU &mdash; Factorizaci&oacute;n sin redondeo</div>
 </div>
 
 <script>
@@ -302,15 +302,11 @@ function sol() {
   document.getElementById('sMatrix').innerHTML = out;
 
   // Step 3: LU
-  let U = A.map(r=>[...r]), L = Array.from({length:n},(_,i)=>{let r=Array(n).fill(0); r[i]=1; return r;}), p = Array.from({length:n},(_,i)=>i);
+  let U = A.map(r=>[...r]), L = Array.from({length:n},(_,i)=>{let r=Array(n).fill(0); r[i]=1; return r;});
   let luSteps = '';
   for (let k=0;k<n-1;k++) {
-    let pivot=k, best=Math.abs(U[k][k]);
     luSteps += '<strong style="color:#1a1a2e">Columna '+(k+1)+'</strong>\n';
-    for (let i=k;i<n;i++) { let cnd=Math.abs(U[i][k]); luSteps += '  |U('+(i+1)+','+(k+1)+')| = '+fmt(cnd,4)+'\n'; if (cnd>best) { best=cnd; pivot=i; } }
-    if (best<EPS) { luSteps += '\nERROR: redondeo cero\n'; break; }
-    if (pivot!==k) { luSteps += '\n  Swap: fila '+(k+1)+' <-> '+(pivot+1)+'\n'; [U[k],U[pivot]]=[U[pivot],U[k]]; [p[k],p[pivot]]=[p[pivot],p[k]]; for (let j=0;j<k;j++) [L[k][j],L[pivot][j]]=[L[pivot][j],L[k][j]]; }
-    else luSteps += '\n  Sin intercambio\n';
+    if (Math.abs(U[k][k])<EPS) { luSteps += '\nERROR: pivote cero\n'; break; }
     for (let i=k+1;i<n;i++) { let f=U[i][k]/U[k][k]; L[i][k]=f; luSteps += '  L('+(i+1)+','+(k+1)+') = '+fmt(f,6)+'\n'; for (let j=k;j<n;j++) U[i][j]-=f*U[k][j]; }
     luSteps += '\n';
   }
@@ -324,14 +320,13 @@ function sol() {
   document.getElementById('sLU').innerHTML = out;
 
   // Step 4: Forward
-  let pb = p.map(idx=>b[idx]);
   let y = Array(n).fill(0);
   let fwd = '';
-  for (let i=0;i<n;i++) { let a=0; for (let j=0;j<i;j++) a+=L[i][j]*y[j]; y[i]=pb[i]-a; fwd += '  y['+(i+1)+'] = '+fmt(y[i],6)+'\n'; }
-  out = '<div class="sec"><div class="sec-title">Paso 4: Sustitución adelante (Ly = Pb)</div>';
-  out += vecHtml(pb, 'Vector Pb (constantes reordenadas)', vars.map((_,i)=>'b'+(p[i]+1)));
+  for (let i=0;i<n;i++) { let a=0; for (let j=0;j<i;j++) a+=L[i][j]*y[j]; y[i]=b[i]-a; fwd += '  y['+(i+1)+'] = '+fmt(y[i],6)+'\n'; }
+  out = '<div class="sec"><div class="sec-title">Paso 4: Sustitución adelante (Ly = b)</div>';
+  out += vecHtml(b, 'Vector b (constantes originales)', vars.map((_,i)=>'b'+(i+1)));
   out += '<div class="step-box">'+fwd+'</div>';
-  out += vecHtml(y, 'Vector y (solución de Ly = Pb)', vars.map((_,i)=>'y'+(i+1)));
+  out += vecHtml(y, 'Vector y (solución de Ly = b)', vars.map((_,i)=>'y'+(i+1)));
   out += '</div>';
   document.getElementById('sForward').innerHTML = out;
 
@@ -353,19 +348,18 @@ function sol() {
   document.getElementById('sBack').innerHTML = out;
 
   // Step 6: Verify
-  let pA = p.map(idx=>[...A[idx]]);
   let lU = mul(L,U);
-  let elu = maxA(sub(pA,lU));
+  let elu = maxA(sub(A,lU));
   let mr = 0;
   for (let i=0;i<n;i++) { let l=0; for (let j=0;j<n;j++) l+=A[i][j]*x[j]; mr=Math.max(mr,Math.abs(l-b[i])); }
   let pass = elu<1e-10 && mr<1e-10;
 
   out = '<div class="sec"><div class="sec-title">Paso 6: Verificación</div>';
   out += '<div style="display:flex;gap:25px;flex-wrap:wrap;align-items:flex-start">';
-  out += matHtml(pA, 'P×A (filas reordenadas)');
+  out += matHtml(A, 'Matriz A (original)');
   out += matHtml(lU, 'L×U');
   out += '</div>';
-  out += '<div class="step-box">|P×A - L×U| = '+fmt(elu,6)+' '+(elu<1e-10?'<span class="tag tag-ok">OK</span>':'<span class="tag tag-fail">FALLA</span>')+'\n|Ax - b| = '+fmt(mr,6)+' '+(mr<1e-10?'<span class="tag tag-ok">OK</span>':'<span class="tag tag-fail">FALLA</span>')+'</div>';
+  out += '<div class="step-box">|A - L×U| = '+fmt(elu,6)+' '+(elu<1e-10?'<span class="tag tag-ok">OK</span>':'<span class="tag tag-fail">FALLA</span>')+'\n|Ax - b| = '+fmt(mr,6)+' '+(mr<1e-10?'<span class="tag tag-ok">OK</span>':'<span class="tag tag-fail">FALLA</span>')+'</div>';
   out += '</div>';
   document.getElementById('sVerify').innerHTML = out;
 
